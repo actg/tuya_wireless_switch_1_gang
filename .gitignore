@@ -16,3 +16,13 @@ msys/
 features/
 epl-v10.html
 configuration/
+*.d
+*.o
+*.elf
+*.map
+*.bin
+**/pdum_gen.c
+**/pdum_gen.h
+**/zps_gen.c
+**/zps_gen.h
+**/pdum_apdu.S
