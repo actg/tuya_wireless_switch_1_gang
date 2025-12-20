@@ -364,6 +364,9 @@ PRIVATE void APP_ZCL_cbEndpointCallback(tsZCL_CallBackEvent *psEvent)
                         DBG_vPrintf(TRACE_ZCL, "Basic Factory Reset Received\n");
                         /* resetting the sensor structure back to zero*/
                         memset(&sSwitch,0,sizeof(tsZLO_DimmerSwitchDevice));
+                        memset(&sSwitch1, 0, sizeof(tsZLO_DimmerSwitchDevice));
+                        memset(&sSwitch2, 0, sizeof(tsZLO_DimmerSwitchDevice));
+                        memset(&sSwitch3, 0, sizeof(tsZLO_DimmerSwitchDevice));
                         eApp_ZCL_RegisterEndpoint(&APP_ZCL_cbEndpointCallback);
                         vAPP_ZCL_DeviceSpecific_Init();
                         #ifdef CLD_OTA

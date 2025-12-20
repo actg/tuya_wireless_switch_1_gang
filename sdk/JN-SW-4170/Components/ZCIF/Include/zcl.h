@@ -76,11 +76,6 @@ extern "C" {
     #define ZCL_MANUFACTURER_CODE           0x1037
 #endif
 
-/* Number of ZCL endpoints */
-#ifndef ZCL_NUMBER_OF_ENDPOINTS
-    #define ZCL_NUMBER_OF_ENDPOINTS         1
-#endif
-
 /* By default disable default responses */
 #ifndef ZCL_DISABLE_DEFAULT_RESPONSES
     #define ZCL_DISABLE_DEFAULT_RESPONSES   1

@@ -46,6 +46,10 @@
 /***        Exported Variables                                            ***/
 /****************************************************************************/
 tsZLO_DimmerSwitchDevice sSwitch;
+tsZLO_DimmerSwitchDevice sSwitch1;
+tsZLO_DimmerSwitchDevice sSwitch2;
+tsZLO_DimmerSwitchDevice sSwitch3;
+
 /****************************************************************************/
 /***        Exported Functions                                            ***/
 /****************************************************************************/
@@ -71,9 +75,23 @@ const uint8 u8MyEndpoint = DIMMERSWITCH_SWITCH_ENDPOINT;
 teZCL_Status eApp_ZCL_RegisterEndpoint(tfpZCL_ZCLCallBackFunction fptr)
 
 {
-    return eZLO_RegisterDimmerSwitchEndPoint(DIMMERSWITCH_SWITCH_ENDPOINT,
-                                                fptr,
-                                                &sSwitch);
+    teZCL_Status eStatus;
+    eStatus = eZLO_RegisterDimmerSwitchEndPoint(DIMMERSWITCH_SWITCH_ENDPOINT,
+        fptr,
+        &sSwitch);
+    eStatus = eZLO_RegisterDimmerSwitchEndPoint(DIMMERSWITCH_SWITCH2_ENDPOINT,
+        fptr,
+        &sSwitch1);
+
+    eStatus = eZLO_RegisterDimmerSwitchEndPoint(DIMMERSWITCH_SWITCH3_ENDPOINT,
+        fptr,
+        &sSwitch2);
+
+    eStatus = eZLO_RegisterDimmerSwitchEndPoint(DIMMERSWITCH_SWITCH4_ENDPOINT,
+        fptr,
+        &sSwitch3);
+
+    return eStatus;
 }
 
 /****************************************************************************
@@ -91,10 +109,10 @@ teZCL_Status eApp_ZCL_RegisterEndpoint(tfpZCL_ZCLCallBackFunction fptr)
 void vAPP_ZCL_DeviceSpecific_Init()
 {
     /* Initialise the strings in Basic */
-    memcpy(sSwitch.sBasicServerCluster.au8ManufacturerName, "_TZ3000_wlfgcl74", CLD_BAS_MANUF_NAME_SIZE);
-    memcpy(sSwitch.sBasicServerCluster.au8ModelIdentifier, "TS0041", CLD_BAS_MODEL_ID_SIZE);
-    memcpy(sSwitch.sBasicServerCluster.au8DateCode, "20240303", CLD_BAS_DATE_SIZE);
-    memcpy(sSwitch.sBasicServerCluster.au8SWBuildID, "2024-0303", CLD_BAS_SW_BUILD_SIZE);
+    memcpy(sSwitch.sBasicServerCluster.au8ManufacturerName, "_TZ3000_aeu6kxzn", CLD_BAS_MANUF_NAME_SIZE);
+    memcpy(sSwitch.sBasicServerCluster.au8ModelIdentifier, "TS0042", CLD_BAS_MODEL_ID_SIZE);
+    memcpy(sSwitch.sBasicServerCluster.au8DateCode, "20251216", CLD_BAS_DATE_SIZE);
+    memcpy(sSwitch.sBasicServerCluster.au8SWBuildID, "2025-1216", CLD_BAS_SW_BUILD_SIZE);
 
     #ifdef CLD_BAS_ATTR_GENERIC_DEVICE_TYPE
     sSwitch.sBasicServerCluster.eGenericDeviceType = E_CLD_BAS_GENERIC_DEVICE_TYPE_WALL_SWITCH;
@@ -123,7 +141,9 @@ void vAPP_ZCL_DeviceSpecific_Init()
  ****************************************************************************/
 PUBLIC void vAPP_ZCL_DeviceSpecific_SetIdentifyTime(uint16 u16Time)
 {
+#ifdef IDENTIFY_SERVER
     sSwitch.sIdentifyServerCluster.u16IdentifyTime=u16Time;
+#endif    
 }
 /****************************************************************************
  *
@@ -139,7 +159,9 @@ PUBLIC void vAPP_ZCL_DeviceSpecific_SetIdentifyTime(uint16 u16Time)
  ****************************************************************************/
 PUBLIC void vAPP_ZCL_DeviceSpecific_UpdateIdentify(void)
 {
-    APP_vSetLED(LED1, sSwitch.sIdentifyServerCluster.u16IdentifyTime%2);
+#ifdef IDENTIFY_SERVER
+    APP_vSetLED(LED_B, sSwitch.sIdentifyServerCluster.u16IdentifyTime%2);
+#endif    
 }
 /****************************************************************************
  *
@@ -156,7 +178,7 @@ PUBLIC void vAPP_ZCL_DeviceSpecific_UpdateIdentify(void)
 PUBLIC void vAPP_ZCL_DeviceSpecific_IdentifyOff(void)
 {
     vAPP_ZCL_DeviceSpecific_SetIdentifyTime(0);
-    APP_vSetLED(LED1, 0);
+    APP_vSetLED(LED_B, 0);
 }
 
 /****************************************************************************

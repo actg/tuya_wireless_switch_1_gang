@@ -42,6 +42,10 @@
 /***        External Variables                                            ***/
 /****************************************************************************/
 extern tsZLO_DimmerSwitchDevice sSwitch;
+extern tsZLO_DimmerSwitchDevice sSwitch1;
+extern tsZLO_DimmerSwitchDevice sSwitch2;
+extern tsZLO_DimmerSwitchDevice sSwitch3;
+
 /****************************************************************************/
 /***        Exported Functions                                            ***/
 /****************************************************************************/

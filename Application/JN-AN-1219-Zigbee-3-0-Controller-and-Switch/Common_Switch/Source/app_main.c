@@ -114,6 +114,8 @@ PUBLIC uint8 u8TimerNtag;
 #endif
 PUBLIC uint8 u8TimerButton1LongPressed;
 PUBLIC uint8 u8TimerButton2LongPressed;
+PUBLIC uint8 u8TimerButton3LongPressed;
+
 PUBLIC uint8 u8TimerLedBlinks;
 extern PUBLIC ledVset_t ledVsetParam;
 
@@ -237,6 +239,8 @@ PUBLIC void APP_vInitResources(void)
 #endif
 	ZTIMER_eOpen(&u8TimerButton1LongPressed,APP_cbTimerButton1LongPressed,NULL, ZTIMER_FLAG_PREVENT_SLEEP);
 	ZTIMER_eOpen(&u8TimerButton2LongPressed,APP_cbTimerButton2Pressed,NULL, ZTIMER_FLAG_PREVENT_SLEEP);
+	ZTIMER_eOpen(&u8TimerButton3LongPressed,APP_cbTimerButton3Pressed,NULL, ZTIMER_FLAG_PREVENT_SLEEP);
+	
 	ZTIMER_eOpen(&u8TimerLedBlinks,APP_cbTimerLedBlinks,&ledVsetParam, ZTIMER_FLAG_PREVENT_SLEEP);
     /* Create all the queues */
     ZQ_vQueueCreate(&APP_msgBdbEvents,          BDB_QUEUE_SIZE,         sizeof(BDB_tsZpsAfEvent),   (uint8*)asBdbEvent);
@@ -263,6 +267,8 @@ PUBLIC void APP_vInitLeds(void)
 
     vAHI_DioSetDirection(0, BOARD_LED_CTRL_MASK);
 	vAHI_DioSetOutput(BOARD_LED_D1_PIN, 0);			//turn off
+	vAHI_DioSetOutput(BOARD_LED_D2_PIN, 0);			//turn off
+	vAHI_DioSetOutput(BOARD_LED_D3_PIN, 0);			//turn off
 }
 
 /****************************************************************************
@@ -278,16 +284,40 @@ PUBLIC void APP_vInitLeds(void)
  ****************************************************************************/
 PUBLIC void APP_vSetLED(uint8 u8Led, bool_t bOn)
 {
-    if ( u8Led == LED1)
+    if(u8Led == LED_B)
     {
-        if (bOn)
+        if(bOn)
         {
-            /* leds on XiaoMi wireless switch driven low for on */
+            // low output turn on
             vAHI_DioSetOutput(0, BOARD_LED_D1_PIN);
         }
         else
         {
-			vAHI_DioSetOutput(BOARD_LED_D1_PIN , 0);
+            vAHI_DioSetOutput(BOARD_LED_D1_PIN, 0);
+        }
+    }
+    else if(u8Led == LED_G)
+    {
+        if(bOn)
+        {
+            // low output turn on
+            vAHI_DioSetOutput(0, BOARD_LED_D2_PIN);
+        }
+        else
+        {
+            vAHI_DioSetOutput(BOARD_LED_D2_PIN, 0);
+        }
+    }
+    else if(u8Led == LED_R)
+    {
+        if(bOn)
+        {
+            // low output turn on
+            vAHI_DioSetOutput(0, BOARD_LED_D3_PIN);
+        }
+        else
+        {
+            vAHI_DioSetOutput(BOARD_LED_D3_PIN, 0);
         }
     }
 }

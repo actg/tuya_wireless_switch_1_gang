@@ -699,6 +699,18 @@
       <InputClusters Cluster="Tuya_scene_group" RxAPDU="DimmerSwitch->apduZCL" Discoverable="true"/>
       <OutputClusters Cluster="OTA" TxAPDUs="DimmerSwitch->apduZCL" Discoverable="true"/>
     </Endpoints>
+    <Endpoints Id="2" Enabled="true" ApplicationDeviceId="0" ApplicationDeviceVersion="1" Profile="HA" Message="APP_ZCL_vEventHandler" Name="SWITCH2">
+      <InputClusters Cluster="Basic" RxAPDU="DimmerSwitch->apduZCL" Discoverable="true"/>
+      <InputClusters Cluster="OnOff" RxAPDU="DimmerSwitch->apduZCL" Discoverable="false"/>
+    </Endpoints>
+    <Endpoints Id="3" Enabled="true" ApplicationDeviceId="0" ApplicationDeviceVersion="1" Profile="HA" Message="APP_ZCL_vEventHandler" Name="SWITCH3">
+      <InputClusters Cluster="Basic" RxAPDU="DimmerSwitch->apduZCL" Discoverable="true"/>
+      <InputClusters Cluster="OnOff" RxAPDU="DimmerSwitch->apduZCL" Discoverable="false"/>
+    </Endpoints>
+    <Endpoints Id="4" Enabled="true" ApplicationDeviceId="0" ApplicationDeviceVersion="1" Profile="HA" Message="APP_ZCL_vEventHandler" Name="SWITCH4">
+      <InputClusters Cluster="Basic" RxAPDU="DimmerSwitch->apduZCL" Discoverable="true"/>
+      <InputClusters Cluster="OnOff" RxAPDU="DimmerSwitch->apduZCL" Discoverable="false"/>
+    </Endpoints>
     <PDUConfiguration NumNPDUs="24" PDUMMutexName="">
       <APDUs Id="DimmerSwitch->apduZDP" Name="apduZDP" Size="100" Instances="16"/>
       <APDUs Id="DimmerSwitch->apduZCL" Name="apduZCL" Size="100" Instances="15"/>

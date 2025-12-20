@@ -40,19 +40,20 @@
 /****************************************************************************/
 /***        Macro Definitions                                             ***/
 /****************************************************************************/
-#if (JENNIC_CHIP_FAMILY == JN516x)
-//for XiaoMi wireless switch
-#define BOARD_LED_D1_BIT               (11)
-#else
-#define BOARD_LED_D1_BIT               (8)
-#define BOARD_LED_D2_BIT               (14)
-#define BOARD_LED_D3_BIT               (0)
-#endif
+#define BOARD_LED_D1_BIT               (11)    // blue
+#define BOARD_LED_D2_BIT               (12)    // green
+#define BOARD_LED_D3_BIT               (13)    // red
 
 #define BOARD_LED_D1_PIN               (1UL << BOARD_LED_D1_BIT)
-#define BOARD_LED_CTRL_MASK            (BOARD_LED_D1_PIN)
+#define BOARD_LED_D2_PIN               (1UL << BOARD_LED_D2_BIT)
+#define BOARD_LED_D3_PIN               (1UL << BOARD_LED_D3_BIT)
 
-#define LED1    1
+#define BOARD_LED_CTRL_MASK            (BOARD_LED_D1_PIN|BOARD_LED_D2_PIN|BOARD_LED_D3_PIN)
+
+#define LED_G    0
+#define LED_R    1
+#define LED_B    2
+
 
 /****************************************************************************/
 /***        Type Definitions                                              ***/
@@ -84,6 +85,7 @@ extern PUBLIC uint8 u8TimerNtag;
 #endif
 extern PUBLIC uint8 u8TimerButton1LongPressed;
 extern PUBLIC uint8 u8TimerButton2LongPressed;
+extern PUBLIC uint8 u8TimerButton3LongPressed;
 
 extern PUBLIC tszQueue zps_msgMlmeDcfmInd;
 extern PUBLIC tszQueue zps_msgMcpsDcfmInd;

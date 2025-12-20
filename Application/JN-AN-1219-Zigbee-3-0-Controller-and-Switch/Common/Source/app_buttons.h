@@ -75,18 +75,20 @@
     #else
         typedef enum {
             APP_E_BUTTONS_BUTTON_1 = 0,
-            APP_E_BUTTONS_BUTTON_SW1
+            APP_E_BUTTONS_BUTTON_SW1,
+            APP_E_BUTTONS_BUTTON_SW2,            
         } APP_teButtons;
 
-		//for Tuya wireless switch
-		// 2024.3.7
-        #define APP_BUTTONS_NUM             (2UL)
+		//for Tuya 2 scene wireless switch
+		// 2025.12.15
+        #define APP_BUTTONS_NUM             (3UL)
         #if (JENNIC_CHIP_FAMILY == JN516x)
 #ifdef DimmerSwitch
 			#define APP_BUTTONS_BUTTON_1        (0)       // steering button
 #endif
   
             #define APP_BUTTONS_BUTTON_SW1      (16)      // trigger button
+            #define APP_BUTTONS_BUTTON_SW2      (17)      // trigger button
         #elif (JENNIC_CHIP_FAMILY == JN517x)
             #define APP_BUTTONS_BUTTON_1        (4)
             #define APP_BUTTONS_BUTTON_SW1      (12)
@@ -94,10 +96,11 @@
             #define APP_BUTTONS_BUTTON_SW3      (18)
             #define APP_BUTTONS_BUTTON_SW4      (5)
         #endif
-        #define APP_BUTTONS_DIO_MASK        ((1 << APP_BUTTONS_BUTTON_1) | (1 << APP_BUTTONS_BUTTON_SW1))
-        #define APP_BUTTONS_DIO_MASK_FOR_DEEP_SLEEP        ((1 << APP_BUTTONS_BUTTON_1) | (1 << APP_BUTTONS_BUTTON_SW1))
+        #define APP_BUTTONS_DIO_MASK        ((1 << APP_BUTTONS_BUTTON_1) | (1 << APP_BUTTONS_BUTTON_SW1) | (1 << APP_BUTTONS_BUTTON_SW2))
+        #define APP_BUTTONS_DIO_MASK_FOR_DEEP_SLEEP        ((1 << APP_BUTTONS_BUTTON_1) | (1 << APP_BUTTONS_BUTTON_SW1) | (1 << APP_BUTTONS_BUTTON_SW2))
 		#define APP_BUTTONS_1_LONG_PRESSED_TIMEOUT	ZTIMER_TIME_MSEC(3000)
 		#define APP_BUTTONS_2_PRESSED_TIMEOUT	ZTIMER_TIME_MSEC(250)
+		#define APP_BUTTONS_3_PRESSED_TIMEOUT	ZTIMER_TIME_MSEC(250)
     #endif
 #elif (defined DR1216 )
     /* DIO used for DR1216 switch */
@@ -150,6 +153,7 @@ PUBLIC void APP_cbTimerButtonScan(void *pvParam);
 PUBLIC void APP_cbTimerButtonDelay(void *pvParam);
 PUBLIC void APP_cbTimerButton1LongPressed(void *pvParam);
 PUBLIC void APP_cbTimerButton2Pressed(void *pvParam);
+PUBLIC void APP_cbTimerButton3Pressed(void *pvParam);
 
 #if (JENNIC_CHIP_FAMILY == JN517x)
 PUBLIC void vISR_SystemController(uint32 u32DeviceId, uint32 u32BitMap);

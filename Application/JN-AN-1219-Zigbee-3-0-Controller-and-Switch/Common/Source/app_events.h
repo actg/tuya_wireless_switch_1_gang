@@ -45,6 +45,17 @@
 /****************************************************************************/
 /***        Type Definitions                                              ***/
 /****************************************************************************/
+
+typedef enum
+{
+    E_KEYPAD_NONE = 0,
+    E_KEYPAD_NUM0,
+    E_KEYPAD_NUM1,
+    E_KEYPAD_NUM2,
+    E_KEYPAD_NUM3,
+    E_KEYPAD_NUM4,
+} te_KeypadIndex;
+
 #ifdef ColorSceneController
 #include "zll_commission.h"
 #include "zll_utility.h"
@@ -116,6 +127,7 @@ typedef struct {
 typedef struct
 {
     APP_teEventType eType;
+    te_KeypadIndex eKey;
     union
     {
         APP_tsEventButton           sButton;
@@ -176,6 +188,7 @@ typedef struct
 typedef struct
 {
     APP_teEventType eType;
+    te_KeypadIndex eKey;
     union
     {
         APP_tsEventButton                   sButton;

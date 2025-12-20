@@ -49,7 +49,7 @@
 #define ZCL_MANUFACTURER_CODE                                0x1037
 
 /* Sets the number of endpoints that will be created by the ZCL library */
-#define ZCL_NUMBER_OF_ENDPOINTS                             1
+#define ZCL_NUMBER_OF_ENDPOINTS                             4
 
 #define ZCL_ATTRIBUTE_READ_SERVER_SUPPORTED
 #define ZCL_ATTRIBUTE_READ_CLIENT_SUPPORTED
@@ -67,15 +67,15 @@
 #define BASIC_SERVER
 #define BASIC_CLIENT
 
-#define CLD_SCENES
-#define SCENES_CLIENT
+//#define CLD_SCENES
+//#define SCENES_CLIENT
 
-#define CLD_IDENTIFY
-#define IDENTIFY_CLIENT
-#define IDENTIFY_SERVER
+//#define CLD_IDENTIFY
+//#define IDENTIFY_CLIENT
+//#define IDENTIFY_SERVER
 
-#define CLD_GROUPS
-#define GROUPS_CLIENT
+//#define CLD_GROUPS
+//#define GROUPS_CLIENT
 
 #define CLD_POWER_CONFIGURATION
 #define POWER_CONFIGURATION_SERVER
@@ -83,8 +83,8 @@
 #define CLD_ONOFF
 #define ONOFF_CLIENT
 
-#define CLD_LEVEL_CONTROL
-#define LEVEL_CONTROL_CLIENT
+//#define CLD_LEVEL_CONTROL
+//#define LEVEL_CONTROL_CLIENT
 
 #ifdef BUILD_OTA
     #define CLD_OTA

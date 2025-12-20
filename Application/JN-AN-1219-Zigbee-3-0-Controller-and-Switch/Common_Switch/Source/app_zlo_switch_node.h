@@ -104,7 +104,7 @@ PUBLIC bool bLightsDiscovered(void);
 PUBLIC void vStartFastPolling(uint8 u8Seconds);
 
 PUBLIC void vAppOnOff(teCLD_OnOff_Command eCmd);
-PUBLIC void vAppTuyaSceneTrigger(teCLD_OnOff_Command eCmd);
+PUBLIC void vAppTuyaSceneTrigger(teCLD_OnOff_Command eCmd, te_KeypadIndex eKeypadIdx);
 PUBLIC void vAppLevelStepMove(teCLD_LevelControl_MoveMode eMode);
 PUBLIC void vAppLevelMove(teCLD_LevelControl_MoveMode eMode, uint8 u8Rate, bool_t bWithOnOff);
 PUBLIC void vAppLevelStop(void);

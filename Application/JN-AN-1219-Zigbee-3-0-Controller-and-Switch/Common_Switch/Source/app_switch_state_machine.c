@@ -64,7 +64,7 @@
 /***        Local Function Prototypes                                     ***/
 /****************************************************************************/
 PRIVATE void vManageIndividualControlMode(te_SwitchState *peSwitchState,
-                                          te_TransitionCode eTransitionCode );
+                                          te_TransitionCode eTransitionCode,te_KeypadIndex eKeypadIdx);
 
 PRIVATE void vManageLightControlState(te_SwitchState *peSwitchState,
                                           te_TransitionCode eTransitionCode );
@@ -72,7 +72,7 @@ PRIVATE void vManageLightControlState(te_SwitchState *peSwitchState,
 PRIVATE void vManageCommissioningMode(te_SwitchState *peSwitchState,
                                           te_TransitionCode eTransitionCode );
 
-PRIVATE void vSwitchStateMachine(te_TransitionCode eTransitionCode );
+PRIVATE void vSwitchStateMachine(te_TransitionCode eTransitionCode, te_KeypadIndex eKeypadIdx);
 
 /****************************************************************************/
 /***        Exported Variables                                            ***/
@@ -85,6 +85,7 @@ extern uint16 u16GroupId;
 /****************************************************************************/
 PRIVATE te_SwitchState eSwitchState=INDIVIDUAL_CONTROL_MODE;  // default mode
 PRIVATE te_TransitionCode eTransitionButtonCode;
+PRIVATE te_KeypadIndex eKeypadButtonIdx;
 
 /****************************************************************************/
 /***        Exported Functions                                            ***/
@@ -103,6 +104,11 @@ PRIVATE te_TransitionCode eTransitionButtonCode;
 te_TransitionCode eGetDelayedButtonCode(void)
 {
     return eTransitionButtonCode;
+}
+
+te_KeypadIndex eGetDelayedButtonKey(void)
+{
+	return eKeypadButtonIdx;
 }
 
 /****************************************************************************
@@ -146,6 +152,7 @@ PUBLIC void vStopStartModeChangeTimer( uint32 u32Ticks )
 PRIVATE void vDQButtonPress(void)
 {
     eTransitionButtonCode = NUMBER_OF_TRANSITION_CODE;
+    eKeypadButtonIdx = E_KEYPAD_NONE;
     ZTIMER_eStop(u8TimerButtonDelay);
 }
 
@@ -160,9 +167,11 @@ PRIVATE void vDQButtonPress(void)
  * void
  *
  ****************************************************************************/
-PRIVATE void vQButtonPress( te_TransitionCode eTransitionCode)
+PRIVATE void vQButtonPress(te_TransitionCode eTransitionCode, te_KeypadIndex eKeypadIdx)
 {
     eTransitionButtonCode = eTransitionCode;
+    eKeypadButtonIdx = eKeypadIdx;
+    
     /*Set up the button delay timer*/
     ZTIMER_eStart(u8TimerButtonDelay, ZTIMER_TIME_MSEC(BUTTON_DELAY_TIME_IN_MS));
 }
@@ -178,27 +187,27 @@ PRIVATE void vQButtonPress( te_TransitionCode eTransitionCode)
  * void
  *
  ****************************************************************************/
-PRIVATE void vSendDelayedCommands(te_TransitionCode eTransitionCode)
+PRIVATE void vSendDelayedCommands(te_TransitionCode eTransitionCode, te_KeypadIndex eKeypadIdx)
 {
-    DBG_vPrintf(TRACE_SWITCH_STATE,"\nIn vSendDelayedCommands with TransitionCode = %d -> ",eTransitionCode);
+    DBG_vPrintf(TRACE_SWITCH_STATE, "%s: TransitionCode:%d eKeypadIdx:%d\n", __func__, eTransitionCode, eKeypadIdx);
     switch(eTransitionCode)
     {
           case ON_PRESSED:
               DBG_vPrintf(TRACE_SWITCH_STATE," E_CLD_ONOFF_CMD_ON \n");
               //vAppOnOff(E_CLD_ONOFF_CMD_ON);
-              vAppTuyaSceneTrigger(E_CLD_ONOFF_CMD_ON);
+              vAppTuyaSceneTrigger(E_CLD_ONOFF_CMD_ON, eKeypadIdx);
               break;
 
           case OFF_PRESSED:
               DBG_vPrintf(TRACE_SWITCH_STATE," E_CLD_ONOFF_CMD_OFF \n");
               //vAppOnOff(E_CLD_ONOFF_CMD_OFF);
-              vAppTuyaSceneTrigger(E_CLD_ONOFF_CMD_OFF);
+              vAppTuyaSceneTrigger(E_CLD_ONOFF_CMD_OFF, eKeypadIdx);
               break;
 
           case DOWN_LONG_PRESSED:
               DBG_vPrintf(TRACE_SWITCH_STATE," E_CLD_ONOFF_CMD_TOGGLE \n");
               //vAppOnOff(E_CLD_ONOFF_CMD_TOGGLE);
-              vAppTuyaSceneTrigger(E_CLD_ONOFF_CMD_TOGGLE);
+              vAppTuyaSceneTrigger(E_CLD_ONOFF_CMD_TOGGLE, eKeypadIdx);
           	  break;
 
           case UP_PRESSED:
@@ -228,13 +237,13 @@ PRIVATE void vSendDelayedCommands(te_TransitionCode eTransitionCode)
  * void
  *
  ****************************************************************************/
-PRIVATE void vManageIndividualControlMode(te_SwitchState *peSwitchState, te_TransitionCode eTransitionCode )
+PRIVATE void vManageIndividualControlMode(te_SwitchState *peSwitchState, te_TransitionCode eTransitionCode,te_KeypadIndex eKeypadIdx)
 {
       /* Calls individual function
        * Changes state
        * Addressing for individual functions
        *               Individual or group ? - well the address will be taken based on the state */
-    DBG_vPrintf(TRACE_SWITCH_STATE,"\nIn vManageIndividualControlMode(Mode = %d) TransitionCode = %d -> ", *peSwitchState,eTransitionCode);
+    DBG_vPrintf(TRACE_SWITCH_STATE, "\nIn vManageIndividualControlMode(Mode = %d) TransitionCode = %d eKeypadIdx = %d ->\n", *peSwitchState, eTransitionCode, eKeypadIdx);
     switch(eTransitionCode)
     {
         /* Fall through for the button presses as there will be a delayed action*/
@@ -247,21 +256,25 @@ PRIVATE void vManageIndividualControlMode(te_SwitchState *peSwitchState, te_Tran
           case DOWN_PRESSED:
 
           case DOWN_LONG_PRESSED:
-              vQButtonPress(eTransitionCode);
+              vQButtonPress(eTransitionCode, eKeypadIdx);
               break;
 
           case UP_AND_ON_TOGETHER_PRESSED:
               vDQButtonPress();
               DBG_vPrintf(TRACE_SWITCH_STATE," vAppStoreSceneById = 1 \n");
+#ifdef CLD_SCENES              
               vAppStoreSceneById(SCENE_1, u16GroupId);
               *peSwitchState = LIGHT_CONTROL_MODE;
+#endif              
               break;
 
           case DOWN_AND_OFF_TOGETHER_PRESSED:
               vDQButtonPress();
               DBG_vPrintf(TRACE_SWITCH_STATE," vAppStoreSceneById = 2 \n");
+#ifdef CLD_SCENES              
               vAppStoreSceneById(SCENE_2, u16GroupId);
               *peSwitchState = LIGHT_CONTROL_MODE;
+#endif              
               break;
 
          case COMM_BUTTON_PRESSED:
@@ -328,12 +341,16 @@ PRIVATE void vManageLightControlState(te_SwitchState *peSwitchState, te_Transiti
 
           case UP_AND_ON_TOGETHER_PRESSED:
               DBG_vPrintf(TRACE_SWITCH_STATE," vAppRecallSceneById = 1 \n");
+#ifdef CLD_SCENES              
               vAppRecallSceneById(SCENE_1, u16GroupId);
+#endif              
               break;
 
           case DOWN_AND_OFF_TOGETHER_PRESSED:
               DBG_vPrintf(TRACE_SWITCH_STATE," vAppRecallSceneById = 2 \n");
+#ifdef CLD_SCENES              
               vAppRecallSceneById(SCENE_2, u16GroupId);
+#endif              
               break;
 
           case COMM_BUTTON_PRESSED:
@@ -422,7 +439,7 @@ PRIVATE void vManageCommissioningMode(te_SwitchState *peSwitchState, te_Transiti
  * void
  *
  ****************************************************************************/
-PRIVATE void vSwitchStateMachine(te_TransitionCode eTransitionCode )
+PRIVATE void vSwitchStateMachine(te_TransitionCode eTransitionCode,te_KeypadIndex eKeypadIdx)
 {
     switch (eSwitchState)
     {
@@ -431,7 +448,7 @@ PRIVATE void vSwitchStateMachine(te_TransitionCode eTransitionCode )
             break;
 
         case INDIVIDUAL_CONTROL_MODE:
-            vManageIndividualControlMode(&eSwitchState, eTransitionCode);
+            vManageIndividualControlMode(&eSwitchState, eTransitionCode, eKeypadIdx);
             break;
 
         case COMMISSIONING_MODE:
@@ -457,7 +474,7 @@ PRIVATE void vSwitchStateMachine(te_TransitionCode eTransitionCode )
 PUBLIC void vApp_ProcessKeyCombination(APP_tsEvent sButton)
 {
     te_TransitionCode eTransitionCode = NUMBER_OF_TRANSITION_CODE;
-    DBG_vPrintf(TRACE_SWITCH_STATE, "\nButton Event = %d",sButton.eType);
+    DBG_vPrintf(TRACE_SWITCH_STATE, "\nButton Event = %d %d", sButton.eType, sButton.eKey);
     switch(sButton.eType)
     {
         case APP_E_EVENT_BUTTON_DOWN:
@@ -468,7 +485,7 @@ PUBLIC void vApp_ProcessKeyCombination(APP_tsEvent sButton)
 
             DBG_vPrintf(TRACE_SWITCH_STATE, "\nTransition Code = %d\n",eTransitionCode);
 
-            vSwitchStateMachine(eTransitionCode);
+            vSwitchStateMachine(eTransitionCode, sButton.eKey);
             break;
 
         case APP_E_EVENT_BUTTON_UP:
@@ -491,7 +508,7 @@ PUBLIC void vApp_ProcessKeyCombination(APP_tsEvent sButton)
                 default :
                     break;
             }
-            vSwitchStateMachine(eTransitionCode);
+            vSwitchStateMachine(eTransitionCode, sButton.eKey);
             break;
         default :
             break;
@@ -529,13 +546,14 @@ PUBLIC te_SwitchState eGetSwitchState(void)
 PUBLIC void APP_cbTimerButtonDelay(void *pvParam)
 {
     /*Get the stored transition code */
+	te_KeypadIndex eKeypadIdx = eGetDelayedButtonKey();
     te_TransitionCode eTransitionCode = eGetDelayedButtonCode();
     /*Destroy the stored button code */
     vDQButtonPress();
     /*Take action based on the button code*/
     if(OFF_PRESSED <= eTransitionCode && DOWN_LONG_PRESSED >= eTransitionCode)
     {
-        vSendDelayedCommands(eTransitionCode);
+		vSendDelayedCommands(eTransitionCode, eKeypadIdx);
     }
 
 }

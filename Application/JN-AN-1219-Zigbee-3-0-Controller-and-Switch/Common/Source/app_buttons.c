@@ -69,6 +69,7 @@
 /****************************************************************************/
 extern PUBLIC uint8 u8Button2Counter;
 extern PUBLIC ledVset_t ledVsetParam;
+extern PUBLIC uint8 u8Button3Counter;
 extern PUBLIC uint8 u8TimerLedBlinks;
 /****************************************************************************/
 /***        Local Variables                                               ***/
@@ -87,12 +88,13 @@ PRIVATE const uint8 s_u8ButtonDIOLine[APP_BUTTONS_NUM] =
     APP_BUTTONS_BUTTON_SW4,
 };
 #else
-PRIVATE uint8 s_u8ButtonDebounce[APP_BUTTONS_NUM] = { 0xff, 0xff};
-PRIVATE uint8 s_u8ButtonState[APP_BUTTONS_NUM] = { 0, 0};
+PRIVATE uint8 s_u8ButtonDebounce[APP_BUTTONS_NUM] = { 0xff, 0xff, 0xff};
+PRIVATE uint8 s_u8ButtonState[APP_BUTTONS_NUM] = { 0, 0, 0};
 PRIVATE const uint8 s_u8ButtonDIOLine[APP_BUTTONS_NUM] =
 {
     APP_BUTTONS_BUTTON_1,
-    APP_BUTTONS_BUTTON_SW1
+    APP_BUTTONS_BUTTON_SW1,
+    APP_BUTTONS_BUTTON_SW2,    
 };
 #endif
 #else
@@ -389,6 +391,15 @@ PUBLIC void APP_cbTimerButton1LongPressed(void *pvParam)
     ZTIMER_eStart(u8TimerLedBlinks, ZTIMER_TIME_MSEC(1));
 }
 
+PRIVATE void APP_button_indicate()
+{
+	memset(&ledVsetParam, 0, sizeof(ledVsetParam));
+	ledVsetParam.duty = 50;
+	ledVsetParam.period = 50;
+	ledVsetParam.times = 1;
+	ZTIMER_eStart(u8TimerLedBlinks, ZTIMER_TIME_MSEC(1));
+}
+
 PUBLIC void APP_cbTimerButton2Pressed(void *pvParam)
 {
 	if(s_u8ButtonState[1] == TRUE)
@@ -406,11 +417,15 @@ PUBLIC void APP_cbTimerButton2Pressed(void *pvParam)
 			// stop timer
 			ZTIMER_eStop(u8TimerButton2LongPressed);
 
-			DBG_vPrintf(TRACE_APP_BUTTON, "long pressed clicked\n");
+			DBG_vPrintf(TRACE_APP_BUTTON, "2 button long pressed clicked\n");
+
+			APP_button_indicate();
+
 			APP_tsEvent sButton;
-			sButton.eType=APP_E_EVENT_BUTTON_DOWN;
-			sButton.uEvent.sButton.u8Button=DOWN_LONG_PRESSED;
-			vApp_ProcessKeyCombination(sButton);
+            sButton.eType = APP_E_EVENT_BUTTON_DOWN;
+            sButton.eKey = E_KEYPAD_NUM1;
+            sButton.uEvent.sButton.u8Button = DOWN_LONG_PRESSED;
+            vApp_ProcessKeyCombination(sButton);
 
 			memset(s_u8ButtonState,0,sizeof(s_u8ButtonState));
 			memset(s_u8ButtonDebounce,0xFF,sizeof(s_u8ButtonDebounce));
@@ -418,23 +433,93 @@ PUBLIC void APP_cbTimerButton2Pressed(void *pvParam)
 	}else{
 		if(u8Button2Counter == 2)
 		{
-			DBG_vPrintf(TRACE_APP_BUTTON, "double clicked\n");
-			APP_tsEvent sButton;
-			sButton.eType=APP_E_EVENT_BUTTON_DOWN;
-			sButton.uEvent.sButton.u8Button=ON_PRESSED;
-			vApp_ProcessKeyCombination(sButton);
-		}else if(u8Button2Counter >= 1 && u8Button2Counter < 8){
-			DBG_vPrintf(TRACE_APP_BUTTON, "single clicked\n");
+			DBG_vPrintf(TRACE_APP_BUTTON, "2 button double clicked\n");
+
+			APP_button_indicate();
 
 			APP_tsEvent sButton;
-			sButton.eType=APP_E_EVENT_BUTTON_DOWN;
-			sButton.uEvent.sButton.u8Button=OFF_PRESSED;
+            sButton.eType = APP_E_EVENT_BUTTON_DOWN;
+            sButton.eKey = E_KEYPAD_NUM1;
+            sButton.uEvent.sButton.u8Button = ON_PRESSED;
+			vApp_ProcessKeyCombination(sButton);
+		}else if(u8Button2Counter >= 1 && u8Button2Counter < 8){
+			DBG_vPrintf(TRACE_APP_BUTTON, "2 button single clicked\n");
+
+			APP_button_indicate();
+
+			APP_tsEvent sButton;
+            sButton.eType = APP_E_EVENT_BUTTON_DOWN;
+            sButton.eKey = E_KEYPAD_NUM1;
+            sButton.uEvent.sButton.u8Button = OFF_PRESSED;
 			vApp_ProcessKeyCombination(sButton);
 		}
 
 		u8Button2Counter=0;
 	}
 }
+
+PUBLIC void APP_cbTimerButton3Pressed(void *pvParam)
+{
+    if(s_u8ButtonState[2] == TRUE)
+    {
+        // is scene key pressed and continue
+        u8Button3Counter++;
+
+        ZTIMER_eStart(u8TimerButton3LongPressed, APP_BUTTONS_3_PRESSED_TIMEOUT);
+
+        // 2 second
+        if(u8Button3Counter >= 8)
+        {
+            u8Button3Counter = 0;
+
+            // stop timer
+            ZTIMER_eStop(u8TimerButton3LongPressed);
+
+            DBG_vPrintf(TRACE_APP_BUTTON, "3 button long pressed clicked\n");
+
+			APP_button_indicate();
+            
+            APP_tsEvent sButton;
+            sButton.eType = APP_E_EVENT_BUTTON_DOWN;
+            sButton.eKey = E_KEYPAD_NUM2;
+            sButton.uEvent.sButton.u8Button = DOWN_LONG_PRESSED;
+            vApp_ProcessKeyCombination(sButton);
+
+            memset(s_u8ButtonState, 0, sizeof(s_u8ButtonState));
+            memset(s_u8ButtonDebounce, 0xFF, sizeof(s_u8ButtonDebounce));
+        }
+    }
+    else
+    {
+        if(u8Button3Counter == 2)
+        {
+            DBG_vPrintf(TRACE_APP_BUTTON, "3 button double clicked\n");
+
+			APP_button_indicate();
+            
+            APP_tsEvent sButton;
+            sButton.eType = APP_E_EVENT_BUTTON_DOWN;
+            sButton.eKey = E_KEYPAD_NUM2;            
+            sButton.uEvent.sButton.u8Button = ON_PRESSED;
+            vApp_ProcessKeyCombination(sButton);
+        }
+        else if(u8Button3Counter >= 1 && u8Button3Counter < 8)
+        {
+            DBG_vPrintf(TRACE_APP_BUTTON, "3 button single clicked\n");
+
+			APP_button_indicate();
+
+            APP_tsEvent sButton;
+            sButton.eType = APP_E_EVENT_BUTTON_DOWN;
+            sButton.eKey = E_KEYPAD_NUM2;            
+            sButton.uEvent.sButton.u8Button = OFF_PRESSED;
+            vApp_ProcessKeyCombination(sButton);
+        }
+
+        u8Button3Counter = 0;
+    }
+}
+
 
 /****************************************************************************/
 /***        Local Functions                                               ***/

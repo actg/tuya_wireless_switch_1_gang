@@ -145,7 +145,9 @@ PUBLIC uint16                   u16GroupId;
 extern PUBLIC uint8 u8TimerLedBlinks;
 extern PUBLIC uint8 u8TimerButton1LongPressed;
 extern PUBLIC uint8 u8TimerButton2LongPressed;
+extern PUBLIC uint8 u8TimerButton3LongPressed;
 PUBLIC uint8 u8Button2Counter=0;
+PUBLIC uint8 u8Button3Counter=0;
 PUBLIC ledVset_t ledVsetParam;
 
 tsConvertR21toR22 sConvertR21toR22 = { FALSE };
@@ -435,7 +437,7 @@ PUBLIC void APP_vBdbCallback(BDB_tsBdbEvent *psBdbEvent)
                 DBG_vPrintf(TRACE_SWITCH_NODE, "Bind Created for target EndPt %d \n", psBdbEvent->uEventData.psFindAndBindEvent->u8TargetEp);
                 u8NoQueryCount = 0;
                 // Example to ask to stop identification to an end point on completing discovery
-
+#ifdef IDENTIFY_CLIENT
                 uint8 u8Seq;
                 tsZCL_Address sAddress;
                 tsCLD_Identify_IdentifyRequestPayload sPayload;
@@ -450,7 +452,7 @@ PUBLIC void APP_vBdbCallback(BDB_tsBdbEvent *psBdbEvent)
                     &sAddress,
                     &u8Seq,
                     &sPayload);
-
+#endif
                 break;
             }
 
@@ -458,6 +460,7 @@ PUBLIC void APP_vBdbCallback(BDB_tsBdbEvent *psBdbEvent)
             {
                 DBG_vPrintf(TRACE_SWITCH_NODE, "Group Added with ID %d \n", psBdbEvent->uEventData.psFindAndBindEvent->uEvent.u16GroupId);
                 u8NoQueryCount = 0;
+#ifdef IDENTIFY_CLIENT                
                 //Example to ask to Stop identification to that group
                 uint8 u8Seq;
                 tsZCL_Address sAddress;
@@ -473,6 +476,7 @@ PUBLIC void APP_vBdbCallback(BDB_tsBdbEvent *psBdbEvent)
                     &sAddress,
                     &u8Seq,
                     &sPayload);
+#endif                    
                 break;
             }
 
@@ -751,6 +755,19 @@ PUBLIC void APP_taskSwitch(void)
                                 }
                             }
                             break;
+
+                        case APP_E_BUTTONS_BUTTON_SW2:
+	                        {
+                                if(sDeviceDesc.eNodeState == E_RUNNING)
+                                {
+									ZTIMER_eStart(u8TimerButton3LongPressed, APP_BUTTONS_3_PRESSED_TIMEOUT);
+                                }
+                                else if(sDeviceDesc.eNodeState == E_STARTUP)
+                                {
+
+                                }	                        	
+	                        }
+	                        break;
                     }
 #ifdef SLEEP_ENABLE
                     vReloadSleepTimers();
@@ -782,6 +799,20 @@ PUBLIC void APP_taskSwitch(void)
 								}
                             }
                             break;
+
+                         case APP_E_BUTTONS_BUTTON_SW2:
+                         	{
+								if(sDeviceDesc.eNodeState == E_RUNNING)
+								{
+									u8Button3Counter++;
+									ZTIMER_eStart(u8TimerButton3LongPressed, APP_BUTTONS_3_PRESSED_TIMEOUT);
+								}
+								else if(sDeviceDesc.eNodeState == E_STARTUP)
+								{
+								
+								}                         		
+                         	}
+                         	break;
                     }
 #ifdef SLEEP_ENABLE
                     vReloadSleepTimers();
@@ -1157,21 +1188,32 @@ PUBLIC void vAppOnOff(teCLD_OnOff_Command eCmd)
 }
 
 // tirgger tuya scene
-PUBLIC void vAppTuyaSceneTrigger(teCLD_OnOff_Command eCmd)
+PUBLIC void vAppTuyaSceneTrigger(teCLD_OnOff_Command eCmd, te_KeypadIndex eKeypadIdx)
 {
 #ifdef ONOFF_CLIENT
+	teZCL_Status eStatus;
     uint8 u8Seq;
     tsZCL_Address sAddress;
+    uint8 u8MyEndpoint = DIMMERSWITCH_SWITCH_ENDPOINT;
 
     vSetAddress(&sAddress, FALSE, GENERAL_CLUSTER_ID_ONOFF);
 
     if((eCmd == E_CLD_ONOFF_CMD_ON) || (eCmd == E_CLD_ONOFF_CMD_OFF) || (eCmd
             == E_CLD_ONOFF_CMD_TOGGLE))
     {
-        eCLD_TuyaOnOffSceneCommandSend(
+    	if(eKeypadIdx == E_KEYPAD_NUM1)
+    	{
+			u8MyEndpoint = DIMMERSWITCH_SWITCH_ENDPOINT;
+    	}else if(eKeypadIdx == E_KEYPAD_NUM2)
+    	{
+    		u8MyEndpoint = DIMMERSWITCH_SWITCH2_ENDPOINT;
+    	}
+
+        eStatus=eCLD_TuyaOnOffSceneCommandSend(
             u8MyEndpoint,
             1,
             &sAddress, &u8Seq, eCmd);
+        DBG_vPrintf(TRACE_SWITCH_NODE, "\ntuya scene trigger ep:%d status:%d\n", u8MyEndpoint, eStatus);
     }
 #endif    
 }
@@ -1189,6 +1231,7 @@ PUBLIC void vAppTuyaSceneTrigger(teCLD_OnOff_Command eCmd)
  ****************************************************************************/
 PUBLIC void vAppIdentify(uint16 u16Time)
 {
+#ifdef IDENTIFY_CLIENT
     uint8 u8Seq;
     tsZCL_Address sAddress;
     tsCLD_Identify_IdentifyRequestPayload sPayload;
@@ -1203,6 +1246,7 @@ PUBLIC void vAppIdentify(uint16 u16Time)
         &sAddress,
         &u8Seq,
         &sPayload);
+#endif        
 }
 
 /****************************************************************************
@@ -1981,7 +2025,7 @@ PUBLIC void APP_cbTimerLedBlinks(void *pvParam)
         if(param->type == 0)
         {
             param->type = 1;
-            APP_vSetLED(LED1, 1);
+            APP_vSetLED(LED_R, 1);
             if(param->duty > 100)
             {
                 param->duty = 100;
@@ -1992,7 +2036,7 @@ PUBLIC void APP_cbTimerLedBlinks(void *pvParam)
         {
             param->times--;
             param->type = 0;
-            APP_vSetLED(LED1, 0);
+            APP_vSetLED(LED_R, 0);
             ZTIMER_eStart(u8TimerLedBlinks, ((100 - param->duty) * (uint32)param->period) / 100);
         }
     }
