@@ -153,6 +153,7 @@ PRIVATE void vDQButtonPress(void)
 {
     eTransitionButtonCode = NUMBER_OF_TRANSITION_CODE;
     eKeypadButtonIdx = E_KEYPAD_NONE;
+    
     ZTIMER_eStop(u8TimerButtonDelay);
 }
 
@@ -171,7 +172,7 @@ PRIVATE void vQButtonPress(te_TransitionCode eTransitionCode, te_KeypadIndex eKe
 {
     eTransitionButtonCode = eTransitionCode;
     eKeypadButtonIdx = eKeypadIdx;
-    
+
     /*Set up the button delay timer*/
     ZTIMER_eStart(u8TimerButtonDelay, ZTIMER_TIME_MSEC(BUTTON_DELAY_TIME_IN_MS));
 }
@@ -550,12 +551,20 @@ PUBLIC void APP_cbTimerButtonDelay(void *pvParam)
     te_TransitionCode eTransitionCode = eGetDelayedButtonCode();
     /*Destroy the stored button code */
     vDQButtonPress();
+
+#if ADJUST_POWER
+	eAppApiPlmeSet(PHY_PIB_ATTR_TX_POWER, TX_POWER_NORMAL);
+#endif
+
     /*Take action based on the button code*/
     if(OFF_PRESSED <= eTransitionCode && DOWN_LONG_PRESSED >= eTransitionCode)
     {
 		vSendDelayedCommands(eTransitionCode, eKeypadIdx);
     }
 
+#if ADJUST_POWER
+	eAppApiPlmeSet(PHY_PIB_ATTR_TX_POWER, TX_POWER_LOW);
+#endif
 }
 
 /****************************************************************************
